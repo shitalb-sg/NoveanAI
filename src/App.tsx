@@ -353,12 +353,28 @@ export function App() {
           });
           break;
         }
-        case "scam_check":
+        case "scam_check": {
+          const lowerCmd = commandText.toLowerCase();
+          const chosenId: "sms" | "whatsapp" | "popup" | null =
+            /\b(whatsapp|whats app|whatapp|what app)\b/.test(lowerCmd)
+              ? "whatsapp"
+              : /\b(pop\s*-?\s*up|popup|alert|virus)\b/.test(lowerCmd)
+                ? "popup"
+                : /\b(sms|delivery|usps|package|parcel)\b/.test(lowerCmd) ||
+                    (activeTool === "scam_check" && /\b(text|message|first|one)\b/.test(lowerCmd))
+                  ? "sms"
+                  : null;
+
           setScamResult(null);
           setSelectedScamId(null);
           setActiveTool("scam_check");
-          setScamPromptSeq((n) => n + 1);
+          if (chosenId) {
+            setAutoTriggerScamId(chosenId);
+          } else {
+            setScamPromptSeq((n) => n + 1);
+          }
           break;
+        }
         case "medicine_check":
           setMedicineBlurred(false);
           setActiveTool("medicine");
@@ -488,8 +504,11 @@ export function App() {
         receivedAt: formatNowTime(),
       };
       setScamMessages((prev) => prev.map((m) => (m.id === "sms" ? deliverySms : m)));
+      setScamResult(null);
+      setSelectedScamId(null);
+      setAutoTriggerScamId(null);
       setActiveTool("scam_check");
-      setAutoTriggerScamId("sms");
+      setScamPromptSeq((n) => n + 1);
     }
   };
 

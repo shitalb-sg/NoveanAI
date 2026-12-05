@@ -295,9 +295,10 @@ export const SeniorView: React.FC<SeniorViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTool, autoTriggerScamId]);
 
-  // Ask in audio which message to check and auto-listen when opened via voice command
+  // Ask in audio which message to check and auto-listen when opened via voice command or Suspicious text preset
   useEffect(() => {
     if (activeTool === "scam_check" && scamPromptSeq && scamPromptSeq > 0) {
+      activeToolRef.current = "scam_check";
       startScamPromptAndAutoListen();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -797,7 +798,7 @@ export const SeniorView: React.FC<SeniorViewProps> = ({
     if (activeToolRef.current !== "scam_check" || scamLoading) return false;
     const lower = transcript.toLowerCase().trim();
 
-    if (/\b(photo|picture|upload|camera|screenshot|image|screen)\b/.test(lower)) {
+    if (/\b(photo|picture|upload|camera|screenshot|image|screen photo|screen image)\b/.test(lower)) {
       setScamVoiceHeard(transcript);
       setScamVoiceStatus(null);
       onSpeakAndShow("Opening your photo picker so you can provide a screen photo.");
@@ -805,7 +806,7 @@ export const SeniorView: React.FC<SeniorViewProps> = ({
       return true;
     }
 
-    if (/\b(whatsapp|whats app|whatapp|maya|second|two|2)\b/.test(lower)) {
+    if (/\b(whatsapp|whats app|whatapp|what app|maya|second|two|2)\b/.test(lower)) {
       const waMsg = scamMessages.find((m) => m.id === "whatsapp");
       if (waMsg) {
         setScamVoiceHeard(transcript);
@@ -815,7 +816,7 @@ export const SeniorView: React.FC<SeniorViewProps> = ({
       }
     }
 
-    if (/\b(pop|popup|pop-up|alert|virus|security|third|three|3)\b/.test(lower)) {
+    if (/\b(pop\s*-?\s*up|popup|pop|alert|virus|security|third|three|3)\b/.test(lower)) {
       const popupMsg = scamMessages.find((m) => m.id === "popup");
       if (popupMsg) {
         setScamVoiceHeard(transcript);
@@ -825,7 +826,7 @@ export const SeniorView: React.FC<SeniorViewProps> = ({
       }
     }
 
-    if (/\b(sms|text|message|delivery|usps|package|suspicious|first|one|1|latest)\b/.test(lower)) {
+    if (/\b(sms|text|message|delivery|usps|package|parcel|suspicious|first|one|1|latest)\b/.test(lower)) {
       const smsMsg = scamMessages.find((m) => m.id === "sms");
       if (smsMsg) {
         setScamVoiceHeard(transcript);
@@ -923,7 +924,7 @@ export const SeniorView: React.FC<SeniorViewProps> = ({
           if (isFinal && !resolved) {
             setIsListeningScamChoice(false);
             scamRecogRef.current = null;
-            setScamVoiceStatus("Didn't catch SMS, WhatsApp, or Pop-Up — tap Say Which One Again or choose a card below.");
+            setScamVoiceStatus("Didn't catch SMS, WhatsApp, or Pop-Up — tap Listen again or choose a card below.");
           }
         };
 
@@ -933,7 +934,7 @@ export const SeniorView: React.FC<SeniorViewProps> = ({
           if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
             setScamVoiceStatus("Microphone permission is blocked in this window. Tap one of the 3 message cards or Provide Screen Photo below.");
           } else if (ev.error === "no-speech") {
-            setScamVoiceStatus("Didn't hear anything — tap Say Which One Again or tap a card below.");
+            setScamVoiceStatus("Didn't hear anything — tap Listen again or tap a card below.");
           } else if (ev.error !== "aborted") {
             setScamVoiceStatus("Microphone couldn't start here — tap a card below or Provide Screen Photo.");
           }
