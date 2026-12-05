@@ -1,0 +1,11 @@
+{
+  "name": "CareBridge AI",
+  "description": "Voice-first caregiver and senior phone assistant with configurable wake words, missing app recovery, medicine clarity checks, scam protection, and AI auto-escalation briefs.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

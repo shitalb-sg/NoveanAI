@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+.git/
+.aistudio/
+.env*
+!.env.example
+*.log
+.DS_Store
